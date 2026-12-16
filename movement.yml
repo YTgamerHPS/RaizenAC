@@ -1,0 +1,105 @@
+# ======================= Movement checks =======================
+# Same options as combat.yml (mode, thresholds, actions). Movement is compared per client tick using packet data.
+# Creative, spectator, flying, gliding, riding and riptiding players are skipped, and the grace windows in config.yml apply.
+# Setbacks (MITIGATE) teleport the player to the last position that was on solid ground without flags.
+
+defaults:
+  mode: ALERT_ONLY
+  punish-threshold: 20
+  mitigate-threshold: 3
+  decay-per-minute: 3
+  min-confidence: 0.6
+  min-flags: 5
+  flag-window-seconds: 60
+  punish-cooldown-seconds: 120
+  alert-cooldown-seconds: 4
+  actions: [WARN, SETBACK]
+
+checks:
+  Speed:
+    description: "Average horizontal speed over a time window is above the allowed maximum (scaled by potions and walk speed, ice allowance). Limit: unknown speed sources from other plugins need grace or exemptions."
+    mitigate-threshold: 3
+    params:
+      window-ms: 1500
+      walk-bps: 5.2         # blocks per second, walking + jumping
+      sprint-bps: 7.4       # blocks per second, sprint jumping
+      tolerance: 1.12
+      ice-multiplier: 1.9
+
+  Fly:
+    description: "Hovering in mid-air, rising without slowing down, or moving against gravity. Limit: unusual blocks and entities can look like 'no support'; common ones are handled."
+    params:
+      hover-ticks: 10
+      ticks: 6              # gravity violations in a row
+      gravity-tolerance: 0.06
+
+  Glide:
+    description: "Falling slower than vanilla gravity several ticks in a row (feather-fall hacks)."
+    params:
+      ticks: 6
+      gravity-tolerance: 0.06
+
+  AirJump:
+    description: "Upward movement after already falling in mid-air."
+
+  HighJump:
+    description: "Total rise since leaving the ground is above the maximum jump height (jump boost and jump strength included)."
+    params:
+      tolerance: 0.35
+
+  LongJump:
+    description: "Horizontal distance of one jump above the limit."
+    mode: MONITOR
+    params:
+      max-distance: 4.8
+      tolerance: 1.12
+
+  Step:
+    description: "Stepping up higher than the step height from ground to ground."
+    params:
+      tolerance: 0.08
+
+  Spider:
+    description: "Rising along a wall without slowing down (no ladder or vine)."
+    mode: MONITOR
+    params:
+      ticks: 5
+
+  Jesus:
+    description: "Moving on top of water without support. Limit: depends on the server's own water detection."
+    mode: MONITOR
+    params:
+      ticks: 8
+
+  NoFall:
+    description: "Client claims to be on the ground while falling in mid-air."
+    params:
+      packets: 3
+
+  Phase:
+    description: "Movement passed through solid blocks. Limit: block changes at the same moment can look like phasing."
+    mode: MONITOR
+    min-flags: 4
+
+  Clip:
+    description: "Single-tick displacement far above what any legitimate movement can do."
+    punish-threshold: 12
+
+  ElytraFly:
+    description: "Hovering while gliding without a firework boost."
+    mode: MONITOR
+    params:
+      hover-ticks: 15
+
+  BoatFly:
+    description: "A boat stays or rises in the air. Limit: boats that do not move at all send no movement events."
+    mode: MONITOR
+    params:
+      ticks: 12
+
+  NoSlow:
+    description: "Moving at normal speed while using an item (eating, drawing a bow, blocking). Ice and water are excluded."
+    mode: MONITOR
+    params:
+      window-ms: 800
+      max-bps: 2.8
