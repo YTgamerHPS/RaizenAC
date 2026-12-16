@@ -1,0 +1,66 @@
+# ======================= World, block and inventory checks =======================
+# Same options as combat.yml. Mitigation cancels the block action or item use.
+
+defaults:
+  mode: ALERT_ONLY
+  punish-threshold: 20
+  mitigate-threshold: 3
+  decay-per-minute: 3
+  min-confidence: 0.6
+  min-flags: 5
+  flag-window-seconds: 60
+  punish-cooldown-seconds: 120
+  alert-cooldown-seconds: 4
+  actions: [WARN]
+
+checks:
+  FastBreak:
+    description: "Too many blocks broken per second, or a block broken much faster than the tool allows. Note: vanilla already rejects very fast breaking, so this mostly catches nuker-style rates."
+    params:
+      max-per-second: 24
+      min-ratio: 0.6
+
+  FastPlace:
+    description: "More blocks placed per second than the vanilla place delay allows."
+    params:
+      max-per-second: 10
+      exempt-creative: true
+
+  Scaffold:
+    description: "Placed a block against a block outside the look direction. Limit: very fast rotation plus high ping can look similar, so several flags are needed."
+    params:
+      expand: 0.25
+
+  Tower:
+    description: "Several blocks placed under the feet while rising faster than a jump cycle allows."
+    params:
+      min-blocks: 4
+      min-rise: 3.0
+
+  BlockReach:
+    description: "Broke or placed a block further than the block interaction range."
+    params:
+      tolerance: 0.7
+
+  InvalidPlacement:
+    description: "Interacted with a block through another solid block (needs repeated hits)."
+    params:
+      hits: 2
+
+  FastUse:
+    description: "Eating or drinking finished much faster than the item's use time (FastEat / FastPotion)."
+    params:
+      min-ratio: 0.8
+
+  FastBow:
+    description: "Bow released with a force that the charge time cannot explain."
+    params:
+      tolerance: 0.2
+
+  InventoryAutomation:
+    description: "Too many inventory clicks per second, or clicking while walking (a vanilla client cannot move with an inventory open)."
+    mode: LOG_ONLY
+    params:
+      max-clicks-per-second: 20
+      max-move-bps: 2.5
+      move-clicks: 3
