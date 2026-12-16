@@ -1,0 +1,50 @@
+# ======================= Join-time client detection =======================
+# What the server can REALLY see when a player joins: the client brand string, registered plugin channels, the protocol
+# version, ping and connection behaviour. It can NOT see installed mods or cheats of a client that looks vanilla.
+#
+# VERIFIED   = facts the server received (the brand text itself is client-reported and can be faked)
+# SUSPICIOUS = weak hints with a weight. They only raise the join risk (LOW / MEDIUM / HIGH).
+# This module never bans, kicks or punishes. Only confirmed gameplay violations (the checks) can lead to punishment.
+
+# The client brand arrives a moment after joining, so the analysis runs after this many ticks (20 ticks = 1 second)
+analysis-delay-ticks: 40
+# A second analysis (channels register later). 0 = off. Alerts again only if the risk got higher.
+followup-delay-ticks: 200
+
+risk:
+  medium-at: 30     # score for MEDIUM
+  high-at: 60       # score for HIGH
+
+brand:
+  missing-weight: 25            # no brand received (vanilla always sends one)
+  illegal-weight: 30            # the server rejected the brand packet as malformed
+  max-length: 64
+  long-weight: 15
+  control-chars-weight: 25
+  # Informational only: recognised families are shown as verified info, no penalty
+  known-clients: [vanilla, fabric, forge, neoforge, quilt, lunarclient, badlion, feather, labymod, geyser]
+  # UNVERIFIED hints. Regex, case-insensitive. A client can rename itself, and a match proves nothing by itself.
+  # Names of publicly known hacked clients, edit freely:
+  suspicious-patterns:
+    - "(meteor|wurst|impact|aristois|liquidbounce|rusherhack|sigma|novoline|vape|raven)"
+  suspicious-weight: 35
+
+channels:
+  max-count: 12
+  many-weight: 10
+  # Regex for plugin channel names that you consider suspicious (empty by default)
+  suspicious-patterns: []
+  pattern-weight: 20
+
+protocol:
+  # Client versions (PacketEvents ClientVersion names like V_1_8) that only get a tiny weight. Often just ViaVersion users.
+  legacy-versions: [V_1_7_10, V_1_8]
+  legacy-weight: 5
+
+connection:
+  rapid-rejoin:
+    window-seconds: 60
+    count: 5
+    weight: 15
+  high-ping-ms: 800
+  high-ping-weight: 5
