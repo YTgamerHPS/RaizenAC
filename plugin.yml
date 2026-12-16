@@ -1,0 +1,105 @@
+name: RaizenAC
+version: '1.0.0'
+main: com.raizen.ac.RaizenAC
+api-version: '1.21'
+description: Packet-based anti-cheat for Paper 1.21.11 (Velocity, Geyser/Floodgate aware)
+authors: [Raizen]
+load: POSTWORLD
+depend: [packetevents]
+softdepend: [LuckPerms, floodgate, Geyser-Spigot, ViaVersion, ViaBackwards, ViaRewind, WorldGuard]
+
+commands:
+  raizenac:
+    description: RaizenAC main command
+    usage: /raizenac help
+    aliases: [rac, raizen]
+
+# Nobody except OPs gets anything by default. Give permissions to staff with LuckPerms.
+permissions:
+  raizenac.use:
+    description: Use /raizenac help, info, status, version
+    default: op
+  raizenac.alerts:
+    description: Toggle own alerts with /raizenac alerts
+    default: false
+  raizenac.alerts.join:
+    description: Receive join-time client alerts
+    default: false
+  raizenac.alerts.violations:
+    description: Receive cheat violation and punishment alerts
+    default: false
+  raizenac.inspect:
+    description: inspect, profile and client sub-commands (and the GUI)
+    default: false
+  raizenac.scan:
+    description: /raizenac scan
+    default: false
+  raizenac.recheck:
+    description: /raizenac recheck
+    default: false
+  raizenac.evidence:
+    description: evidence and history sub-commands
+    default: false
+  raizenac.violations:
+    description: View violations
+    default: false
+  raizenac.violations.reset:
+    description: Reset violations
+    default: false
+  raizenac.check:
+    description: check list and check info
+    default: false
+  raizenac.check.manage:
+    description: check enable, disable and mode
+    default: false
+  raizenac.exempt:
+    description: Manage the exempt list
+    default: false
+  raizenac.trust:
+    description: Manage the trusted list
+    default: false
+  raizenac.punish:
+    description: Manual punishment
+    default: false
+  raizenac.reload:
+    description: Reload configuration
+    default: false
+  raizenac.debug:
+    description: Toggle debug logging
+    default: false
+  raizenac.performance:
+    description: Performance statistics
+    default: false
+  raizenac.teleport:
+    description: Teleport to a player from alerts and the GUI
+    default: false
+  raizenac.bypass:
+    description: Never checked at all. Do NOT give this to normal players.
+    default: false
+  raizenac.staff:
+    description: Marker permission. Players with it are never punished automatically (unless punish-staff is true).
+    default: false
+  raizenac.admin:
+    description: Everything
+    default: op
+    children:
+      raizenac.use: true
+      raizenac.alerts: true
+      raizenac.alerts.join: true
+      raizenac.alerts.violations: true
+      raizenac.inspect: true
+      raizenac.scan: true
+      raizenac.recheck: true
+      raizenac.evidence: true
+      raizenac.violations: true
+      raizenac.violations.reset: true
+      raizenac.check: true
+      raizenac.check.manage: true
+      raizenac.exempt: true
+      raizenac.trust: true
+      raizenac.punish: true
+      raizenac.reload: true
+      raizenac.debug: true
+      raizenac.performance: true
+      raizenac.teleport: true
+      raizenac.staff: true
