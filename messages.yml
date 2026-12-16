@@ -1,0 +1,46 @@
+# ======================= Messages (MiniMessage format) =======================
+# %prefix% = general.prefix from config.yml. A list means several lines.
+# Placeholders: cheat alert  %player% %check% %risk% %evidence% %action% %vl% %confidence% %ping% %tps% %mode%
+#               join alert   %player% %brand% %risk% %score% %signals% %version% %action%
+#               punishment   %player% %check% %reason% %actions%
+
+alert-cheat:
+  - "%prefix%<red>Player: <white><click:run_command:'/raizenac inspect %player%'><hover:show_text:'<gray>Click to inspect %player%'>%player%</hover></click> <dark_gray>[<click:run_command:'/raizenac tp %player%'><hover:show_text:'<gray>Click to teleport'><aqua>TP</aqua></hover></click><dark_gray>]"
+  - "<gray>Detection: <white>%check% <dark_gray>| <gray>Risk: <white>%risk% <dark_gray>| <gray>VL: <white>%vl% <dark_gray>(<white>%confidence%<dark_gray>)"
+  - "<gray>Evidence: <white>%evidence%"
+  - "<gray>Action: <white>%action% <dark_gray>| <gray>Ping: <white>%ping% <gray>TPS: <white>%tps%"
+
+alert-join:
+  - "%prefix%<yellow>Join check: <white><click:run_command:'/raizenac inspect %player%'><hover:show_text:'<gray>Click to inspect %player%'>%player%</hover></click>"
+  - "<gray>Detection: <white>Suspicious Client <dark_gray>| <gray>Risk: <white>%risk% <dark_gray>(score %score%)"
+  - "<gray>Brand: <white>%brand% <dark_gray>| <gray>Version: <white>%version%"
+  - "<gray>Evidence: <white>%signals%"
+  - "<gray>Action: <white>%action%"
+
+alert-punish: "%prefix%<dark_red>Punishment <gray>on <white>%player% <gray>(%check%): <white>%reason% <dark_gray>[%actions%]"
+
+warn: "%prefix%<red>Suspicious activity was detected on your account (%check%). If this is a mistake, contact staff."
+kick: "<red>You were removed by the anti-cheat (%check%).<newline><gray>If you think this is a mistake, contact staff."
+
+no-permission: "%prefix%<red>You do not have permission for that."
+player-not-found: "%prefix%<red>Player <white>%player%<red> was not found (must be online)."
+usage: "%prefix%<gray>Usage: <white>%usage%"
+unknown-command: "%prefix%<red>Unknown sub-command. Use <white>/raizenac help"
+check-not-found: "%prefix%<red>Check <white>%check%<red> does not exist. Use <white>/raizenac check list"
+invalid-mode: "%prefix%<red>Invalid mode <white>%mode%<red>. Modes: DISABLED, LOG_ONLY, ALERT_ONLY, MONITOR, MITIGATE, PUNISH"
+alerts-on: "%prefix%<green>Your alerts are now ON."
+alerts-off: "%prefix%<red>Your alerts are now OFF."
+reloaded: "%prefix%<green>Configuration reloaded."
+
+help:
+  - "<dark_gray>========== <gradient:#ff5555:#ffaa00>RaizenAC</gradient> <dark_gray>=========="
+  - "<yellow>/raizenac info | status | version | performance"
+  - "<yellow>/raizenac alerts <gray>- toggle your alerts"
+  - "<yellow>/raizenac inspect | profile | client | scan | recheck <gray><player>"
+  - "<yellow>/raizenac evidence | history | violations <gray><player>"
+  - "<yellow>/raizenac violations reset <gray><player>"
+  - "<yellow>/raizenac check list | info <gray><check>"
+  - "<yellow>/raizenac check enable | disable <gray><check>"
+  - "<yellow>/raizenac check mode <gray><check> <mode>"
+  - "<yellow>/raizenac exempt | trust add|remove <gray><player>"
+  - "<yellow>/raizenac punish <gray><player> <dark_gray>| <yellow>reload | debug"
