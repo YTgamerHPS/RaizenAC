@@ -1,0 +1,45 @@
+# ======================= Packet checks =======================
+# Timestamps are taken when the packet arrives (netty thread), so server TPS drops cannot cause false results.
+# IMPORTANT: a single unusual packet result must never ban or kick. These checks default to LOG_ONLY / MONITOR and need
+# many repeated flags before PUNISH could ever act. Keep them out of PUNISH mode on a Velocity network unless you tested it.
+
+defaults:
+  mode: MONITOR
+  punish-threshold: 40
+  mitigate-threshold: 6
+  decay-per-minute: 4
+  min-confidence: 0.7
+  min-flags: 10
+  flag-window-seconds: 120
+  punish-cooldown-seconds: 300
+  alert-cooldown-seconds: 8
+  actions: [WARN]
+
+checks:
+  Timer:
+    description: "Client sends movement packets faster than 20 per second over time (game speed hack). A capped credit absorbs normal lag spikes. Limit: a very long client lag spike followed by a burst can look the same."
+    mode: MONITOR
+    params:
+      max-credit-ms: 1500   # lag credit that a later burst may use
+      threshold-ms: 250     # how far ahead of real time the client may get
+
+  BadPackets:
+    description: "A: impossible movement values. B: packet queue overflow. C: too many movement packets per second. Limit: only A is certain; B and C can be caused by a broken network."
+    mode: LOG_ONLY
+    params:
+      max-flying-per-second: 80
+
+  Blink:
+    description: "Silence followed by a burst of packets that moves the player far. Limit: indistinguishable from a client lag spike, so this is evidence only."
+    mode: LOG_ONLY
+    params:
+      min-pause-ms: 1200
+      burst-window-ms: 300
+      min-packets: 10
+      min-distance: 6.0
+
+  PacketSpam:
+    description: "Far more arm swing packets per second than any human can click."
+    mode: LOG_ONLY
+    params:
+      max-swings-per-second: 60
