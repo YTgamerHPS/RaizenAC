@@ -1,0 +1,103 @@
+# ======================= RaizenAC main configuration =======================
+# Text uses MiniMessage format: <red>, <gradient:#ff0000:#ffaa00>, <bold> ... (https://docs.advntr.dev/minimessage)
+# After editing: /raizenac reload
+
+general:
+  display-name: "RaizenAC"
+  # %prefix% in messages.yml is replaced with this
+  prefix: "<dark_gray>[<gradient:#ff5555:#ffaa00>RaizenAC</gradient><dark_gray>] <gray>"
+  # Bedrock players (Geyser/Floodgate) skip ALL checks. Their movement is translated, so Java checks would false-flag.
+  bedrock-exempt: true
+  # Also print alerts to the console
+  console-alerts: true
+  # Server health gate: timing-sensitive checks stay quiet below this TPS or above this ping (ms)
+  health:
+    min-tps: 18.0
+    max-ping: 450
+
+# Worlds where nothing is checked
+disabled-worlds: []
+
+# Per-world overrides. Example:
+# worlds:
+#   world_nether:
+#     disabled-checks: [Speed]
+#     modes:
+#       Fly: LOG_ONLY
+worlds: {}
+
+# "Grace windows" in milliseconds: movement checks pause after something other than the player changed movement.
+# Raise these if another plugin (spawn boost, launchpads, WorldGuard fly zones...) causes false alerts.
+grace:
+  teleport: 2000        # any teleport incl. ender pearl, /tp, plugins
+  velocity: 3000        # knockback, explosions, wind charge, plugin setVelocity
+  damage: 1500          # taking damage
+  glide: 3000           # after toggling elytra
+  riptide: 3000         # trident riptide
+  vehicle: 2000         # entering/leaving boats, minecarts, horses
+  respawn: 3000
+  world-change: 3000
+  gamemode: 2000
+  flight-toggle: 2000
+  join: 3000
+  potion-effect: 1000   # potion effect added/removed
+
+alerts:
+  # Cheat/violation alerts (permission raizenac.alerts.violations)
+  cheat:
+    enabled: true
+  # Join-time client alerts (permission raizenac.alerts.join)
+  join:
+    enabled: true
+    # Only alert when the join risk is at least this level: LOW, MEDIUM, HIGH
+    min-risk: MEDIUM
+    # Alert for every join, even LOW risk
+    alert-all: false
+
+punishments:
+  # false = staff (permission raizenac.staff) is never punished automatically
+  punish-staff: false
+  # A player cannot be punished twice within this many seconds
+  duplicate-window-seconds: 15
+  # Console commands used by the BAN and TEMPBAN actions. Placeholders: %player% %uuid% %reason% %check% %duration%
+  commands:
+    ban: "ban %player% %reason%"
+    # Vanilla has no temp-ban. Put your ban plugin's command here (example: "tempban %player% %duration% %reason%").
+    # When empty, TEMPBAN only kicks the player.
+    tempban: ""
+  # Actions for /raizenac punish <player>
+  manual-actions: [KICK]
+
+exemptions:
+  # Players with this permission count as staff (never punished automatically)
+  staff-permission: raizenac.staff
+
+discord:
+  enabled: false
+  webhook-url: ""
+  username: "RaizenAC"
+  send-join: true
+  send-cheat: true
+  send-punish: true
+  # Minimum delay between two webhook messages (Discord rate limits)
+  min-interval-ms: 1000
+  # Messages beyond this queue size are dropped
+  max-queue: 50
+
+database:
+  # sqlite or mysql (MariaDB works with the mysql type)
+  type: sqlite
+  sqlite-file: raizenac.db
+  mysql:
+    host: localhost
+    port: 3306
+    database: raizenac
+    user: root
+    password: ""
+    ssl: false
+  # Old violations and punishments are deleted after this many days (0 = keep forever)
+  retention-days: 30
+
+performance:
+  # Maximum queued packets per player before packets are dropped (and reported as BadPackets B)
+  max-queue-per-player: 400
