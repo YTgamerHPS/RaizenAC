@@ -1,0 +1,87 @@
+# ======================= Combat checks =======================
+# mode: DISABLED | LOG_ONLY | ALERT_ONLY | MONITOR | MITIGATE | PUNISH
+#   LOG_ONLY   store evidence only
+#   ALERT_ONLY store + staff alert
+#   MONITOR    same as alert, meant for watch-listed checks (no action)
+#   MITIGATE   also cancels the hit / action once mitigate-threshold is reached
+#   PUNISH     also runs "actions" when ALL punish conditions are met:
+#              vl >= punish-threshold AND min-flags flags within flag-window-seconds AND confidence >= min-confidence
+# A single flag never punishes. Staff, trusted, exempt and bypass players are protected (see config.yml).
+
+defaults:
+  mode: ALERT_ONLY
+  punish-threshold: 20      # violation level needed
+  mitigate-threshold: 3     # violation level where MITIGATE starts cancelling
+  decay-per-minute: 3       # VL lost every minute
+  min-confidence: 0.6       # average confidence (0-1) needed to punish
+  min-flags: 5              # flags needed inside the window
+  flag-window-seconds: 60
+  punish-cooldown-seconds: 120
+  alert-cooldown-seconds: 4 # minimum seconds between alerts of the same check and player
+  actions: [WARN]           # WARN, SETBACK, KICK[:message], TEMPBAN[:1d], BAN, CMD:<console command>, ALERT
+
+checks:
+  Reach:
+    description: "Distance from the eyes to the target hitbox is larger than the interaction range. Allowance grows with ping and speed. Limit: server-side positions are not perfectly lag compensated."
+    mode: ALERT_ONLY
+    mitigate-threshold: 4
+    punish-threshold: 15
+    actions: [WARN, KICK]
+    params:
+      tolerance: 0.3        # extra blocks on top of the vanilla range (3.0)
+      max-lag-comp: 1.0     # upper limit of the ping based allowance (blocks)
+
+  Hitbox:
+    description: "The look direction does not pass through the target hitbox. Limit: fast rotations and ping can move the box; expand covers that."
+    mode: ALERT_ONLY
+    punish-threshold: 25
+    params:
+      expand: 0.15
+
+  KillAura:
+    description: "Two different targets hit within the same instant, or very fast target switching. Limit: multi-target mods (rare) and sweep attacks are ignored."
+    mode: ALERT_ONLY
+    punish-threshold: 15
+    params:
+      same-tick-ms: 40
+      max-switches: 3       # different targets within one second
+
+  AutoClicker:
+    description: "Click speed above the limit, or click timing that is too regular. Uses exact packet arrival times. Limit: drag/butterfly clicking can reach high CPS."
+    mode: LOG_ONLY
+    punish-threshold: 25
+    params:
+      samples: 40
+      max-cps: 21.0
+      std-min-cps: 8.0
+      min-std-ms: 7.5
+
+  Criticals:
+    description: "Critical hit with almost no fall distance while standing on a block (mini-hop spoof)."
+    mode: ALERT_ONLY
+    punish-threshold: 15
+    params:
+      min-fall: 0.12
+
+  Aimbot:
+    description: "Large rotation snaps directly before hits, repeated. Limit: legitimate flick shots exist."
+    mode: LOG_ONLY
+    params:
+      snap-degrees: 100.0
+      snaps: 3
+
+  AimAssist:
+    description: "Exactly identical rotation deltas many times in a row during combat (robotic smoothing)."
+    mode: LOG_ONLY
+    params:
+      repeat: 8
+
+  BadRotations:
+    description: "Rotation values a vanilla client can never send (NaN, pitch beyond 90). Rarely fires on modern servers."
+    mode: ALERT_ONLY
+    punish-threshold: 10
+
+  ImpossibleAttack:
+    description: "Attacks that are impossible: while dead, while sleeping, across worlds, against self."
+    mode: ALERT_ONLY
+    punish-threshold: 10
